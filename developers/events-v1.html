@@ -69,15 +69,15 @@
 <body>
   <header>
     <h1>Pyokomin のイベントとプロパティ 仕様書 v1</h1>
-    <p>仕様の版 1.0</p>
+    <p>仕様の版 1.1</p>
   </header>
 
   <div class="container">
     <main>
-<p class="version">仕様の版 1.0・<a href="events-v1.schema.json">JSON Schema</a></p>
+<p class="version">仕様の版 1.1・<a href="events-v1.schema.json">JSON Schema</a></p>
 <nav class="toc" aria-label="目次"><p class="toc-title">目次</p><ul><li><a href="#s1">1. あらまし</a></li><li><a href="#s2">2. つなぐ前の準備</a></li><li><a href="#s3">3. つなぐ（名乗り）</a></li><li><a href="#s4">4. やり取りの形</a><ul><li><a href="#s4-1">4-1. Pyokomin から届く物は3種類</a></li><li><a href="#s4-2">4-2. イベントの外枠</a></li><li><a href="#s4-3">4-3. 頼みと返事</a></li></ul></li><li><a href="#s5">5. イベントの種類</a><ul><li><a href="#s5-1">5-1. 誰にでも届くイベント（購読しなくても届く）</a></li><li><a href="#s5-2">5-2. 購読したときだけ届くイベント（§6）</a></li><li><a href="#s5-3">5-3. <code>chat.message</code>（発言1件につき1通）</a></li><li><a href="#s5-4">5-4. <code>chat.effect</code></a></li><li><a href="#s5-5">5-5. <code>share.arrived</code></a></li></ul></li><li><a href="#s6">6. 購読（<code>subscribe</code>）</a><ul><li><a href="#s6-1">6-1. 軽い形</a></li></ul></li><li><a href="#s7">7. プロパティ</a><ul><li><a href="#s7-1">7-1. 配信によらない物</a></li><li><a href="#s7-2">7-2. 配信ごとの物（<code>streamState</code>）</a></li></ul></li><li><a href="#s8">8. つなぎ直しと取りこぼし</a></li><li><a href="#s9">9. 履歴（<code>history</code>）</a></li><li><a href="#s10">10. 切れるとき</a></li><li><a href="#s11">11. 上限</a></li><li><a href="#s12">12. 互換の決まり</a></li><li><a href="#s13">13. 受け取る側の注意</a></li><li><a href="#changelog">変更履歴</a></li></ul></nav>
 <blockquote>
-<p>仕様の版: <strong>1.0</strong>（<code>specVersion</code>）
+<p>仕様の版: <strong>1.1</strong>（<code>specVersion</code>）
 この文書は、Pyokomin からチャットの出来事と配信の様子を受け取るアプリ（ここでは「外部アプリ」と呼びます）を作る人のための説明書です。</p>
 </blockquote>
 <h2 id="s1">1. あらまし</h2>
@@ -104,6 +104,7 @@
 <li><strong>コメントの本文まで</strong>（<code>text</code>）: 全部を渡します。</li>
 </ul>
 </li>
+<li>「コメントの本文まで」の鍵では、<strong>呼び名を含める</strong>かも選べます（既定は含めない・あとから設定で変えられます）。呼び名は、Pyokomin の利用者が手元で人に付けた名前です（<a href="#s5-3">§5-3</a> の <code>marks.nickname</code>）。</li>
 </ul>
 </li>
 <li>同じ欄に出ている <strong>つなぐ先</strong>（<code>ws://127.0.0.1:&lt;番号&gt;/api/v1/events</code>）を外部アプリに入れます。
@@ -133,7 +134,7 @@
 <ol>
 <li>
 <p>つなぐと、Pyokomin がすぐ <code>auth.challenge</code> を送ります。</p>
-<pre><code class="language-json">{&quot;type&quot;: &quot;auth.challenge&quot;, &quot;specVersion&quot;: &quot;1.0&quot;, &quot;challenge&quot;: &quot;q2Xc...（base64url の文字列）&quot;}
+<pre><code class="language-json">{&quot;type&quot;: &quot;auth.challenge&quot;, &quot;specVersion&quot;: &quot;1.1&quot;, &quot;challenge&quot;: &quot;q2Xc...（base64url の文字列）&quot;}
 </code></pre>
 </li>
 <li>
@@ -148,9 +149,10 @@
 </li>
 <li>
 <p>合えば <code>auth.ok</code> が届き、続けてプロパティの全部が <code>properties</code> イベントで届きます（<a href="#s7">§7</a>）。</p>
-<pre><code class="language-json">{&quot;type&quot;: &quot;auth.ok&quot;, &quot;specVersion&quot;: &quot;1.0&quot;, &quot;scope&quot;: &quot;counts&quot;}
+<pre><code class="language-json">{&quot;type&quot;: &quot;auth.ok&quot;, &quot;specVersion&quot;: &quot;1.1&quot;, &quot;scope&quot;: &quot;text&quot;, &quot;nickname&quot;: false}
 </code></pre>
 <ul>
+<li><code>scope</code> は鍵の見せる範囲（<code>counts</code>・<code>text</code>）、<code>nickname</code> は鍵で「呼び名を含める」を選んでいるか（<code>true</code>・<code>false</code>・1.1 から）です。</li>
 <li><code>auth.ok</code> が届いたら、頼みを送ってかまいません。<code>properties</code> イベントは、その頼みの返事より先に届きます。</li>
 </ul>
 </li>
@@ -200,7 +202,7 @@
 </table>
 <h3 id="s4-2">4-2. イベントの外枠</h3>
 <pre><code class="language-json">{
-  &quot;specVersion&quot;: &quot;1.0&quot;,
+  &quot;specVersion&quot;: &quot;1.1&quot;,
   &quot;eventId&quot;: &quot;8a1c...（UUID）&quot;,
   &quot;seq&quot;: 1234,
   &quot;type&quot;: &quot;chat.message&quot;,
@@ -388,7 +390,7 @@
       &quot;memberMonths&quot;: 6
     }
   },
-  &quot;marks&quot;: {&quot;firstComment&quot;: true, &quot;channelVisit&quot;: null, &quot;gapDays&quot;: null, &quot;renamed&quot;: false, &quot;own&quot;: false},
+  &quot;marks&quot;: {&quot;firstComment&quot;: true, &quot;channelVisit&quot;: null, &quot;gapDays&quot;: null, &quot;renamed&quot;: false, &quot;own&quot;: false, &quot;nickname&quot;: null},
   &quot;lanes&quot;: [&quot;&lt;レーンのID&gt;&quot;, ...]
 }
 </code></pre>
@@ -478,6 +480,10 @@
 <tr>
 <td><code>own</code></td>
 <td>Pyokomin でログインしている自分の発言か</td>
+</tr>
+<tr>
+<td><code>nickname</code></td>
+<td>その人に Pyokomin の利用者が付けた<strong>呼び名</strong>（文字）。呼び名が無い人・鍵で「呼び名を含める」を選んでいないとき・軽い形では <code>null</code>。届いた瞬間の呼び名で、あとで呼び名を変えても前に届いた発言は送り直しません。読み上げで名前を呼び名で読む、画面に呼び名を出す、などに使えます（1.1 から）</td>
 </tr>
 </tbody>
 </table>
@@ -574,7 +580,7 @@
 <tbody>
 <tr>
 <td><code>chat.message</code></td>
-<td><code>segments</code>・<code>author</code> の <code>channelId</code>・<code>handle</code>・<code>iconUrl</code>・<code>memberBadgeUrl</code>・<code>sticker</code> の <code>imageUrl</code>・<code>alt</code></td>
+<td><code>segments</code>・<code>author</code> の <code>channelId</code>・<code>handle</code>・<code>iconUrl</code>・<code>memberBadgeUrl</code>・<code>sticker</code> の <code>imageUrl</code>・<code>alt</code>・<code>marks</code> の <code>nickname</code></td>
 </tr>
 <tr>
 <td><code>chat.effect</code></td>
@@ -594,7 +600,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>kind</code>・金額・<code>role</code>・<code>memberMonths</code>・<code>marks</code>・<code>lanes</code>・<code>id</code>・<code>publishedAt</code> と、数と配信の情報は残ります。</p>
+<p><code>kind</code>・金額・<code>role</code>・<code>memberMonths</code>・<code>marks</code>（<code>nickname</code> を除く）・<code>lanes</code>・<code>id</code>・<code>publishedAt</code> と、数と配信の情報は残ります。</p>
 <p>鍵の範囲より広い物は、頼んでも届きません。</p>
 <h2 id="s7">7. プロパティ</h2>
 <p>名乗りが通った直後に <code>properties</code> イベントで、また <code>properties.get</code> を頼むと返事で、全部が届きます。</p>
@@ -604,7 +610,7 @@
 <pre><code class="language-json">{
   &quot;streams&quot;: [{&quot;videoId&quot;: &quot;...&quot;, &quot;title&quot;: &quot;...&quot;, &quot;channel&quot;: {&quot;id&quot;: &quot;UC...&quot;, &quot;name&quot;: &quot;...&quot;}}],
   &quot;focus&quot;: &quot;&lt;videoId&gt; または null&quot;,
-  &quot;version&quot;: {&quot;app&quot;: &quot;1.1.260&quot;, &quot;specVersion&quot;: &quot;1.0&quot;},
+  &quot;version&quot;: {&quot;app&quot;: &quot;1.1.260&quot;, &quot;specVersion&quot;: &quot;1.1&quot;},
   &quot;lanes&quot;: {&quot;&lt;videoId&gt;&quot;: [{&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;メイン&quot;, &quot;main&quot;: true}, ...]},
   &quot;streamState&quot;: {
     &quot;&lt;videoId&gt;&quot;: {&quot;info&quot;: { }, &quot;counters&quot;: { }, &quot;youtube&quot;: { }, &quot;pinned&quot;: null, &quot;poll&quot;: null}
@@ -851,7 +857,12 @@
 </ul>
 <h2 id="changelog">変更履歴</h2>
 <ul>
-<li>1.0（2026-12-03）: 最初の版。同じ日に、JSON Schema と実物の突き合わせ（<code>events-v1.schema.json</code>）で分かった所を書き足した（<code>firstComment</code> の <code>null</code>・時刻の桁・返事の順・購読は線ごと・続きからの順・断られた頼みは数えない・<code>byCurrency</code> の <code>unknown</code>・null になりうる欄・<code>properties.get</code> の返事の形・知らない ID・長さの上限・続きからの <code>lanes.changed</code>・画像の置き場所の一覧）</li>
+<li>
+<p>1.1（2026-12-05）: 呼び名を足した（<code>marks.nickname</code>・鍵の「呼び名を含める」・<code>auth.ok</code> の <code>nickname</code>）。足しただけで、1.0 の欄の意味は変わりません</p>
+</li>
+<li>
+<p>1.0（2026-12-03）: 最初の版。同じ日に、JSON Schema と実物の突き合わせ（<code>events-v1.schema.json</code>）で分かった所を書き足した（<code>firstComment</code> の <code>null</code>・時刻の桁・返事の順・購読は線ごと・続きからの順・断られた頼みは数えない・<code>byCurrency</code> の <code>unknown</code>・null になりうる欄・<code>properties.get</code> の返事の形・知らない ID・長さの上限・続きからの <code>lanes.changed</code>・画像の置き場所の一覧）</p>
+</li>
 </ul>
 
     </main>

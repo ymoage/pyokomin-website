@@ -46,7 +46,8 @@
       "properties": {
         "type": { "const": "auth.ok" },
         "specVersion": { "type": "string" },
-        "scope": { "enum": ["counts", "text"] }
+        "scope": { "enum": ["counts", "text"] },
+        "nickname": { "type": "boolean", "description": "鍵で「呼び名を含める」を選んでいるか（1.1 から）" }
       }
     },
 
@@ -355,7 +356,8 @@
             "channelVisit": { "enum": ["first", "returning", null] },
             "gapDays": { "$ref": "#/$defs/IntOrNull" },
             "renamed": { "type": "boolean" },
-            "own": { "type": "boolean" }
+            "own": { "type": "boolean" },
+            "nickname": { "$ref": "#/$defs/StringOrNull", "description": "Pyokomin の利用者が付けた呼び名（1.1 から・許していない鍵と軽い形では null）" }
           }
         },
         "lanes": { "type": "array", "items": { "type": "string" } }
