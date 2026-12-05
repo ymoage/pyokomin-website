@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pyokomin のイベントとプロパティ 仕様書 v1 - Pyokomin</title>
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.8;
+      color: #333;
+      background: #f5f5f5;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; }
+    header p { margin-top: 8px; opacity: 0.9; }
+    main {
+      background: white;
+      padding: 40px;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #667eea;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+    h2:first-child { margin-top: 0; }
+    h3 { color: #555; margin-top: 20px; margin-bottom: 10px; }
+    h4 { color: #555; margin-top: 16px; margin-bottom: 8px; }
+    p { margin-bottom: 15px; }
+    ul { margin-left: 20px; margin-bottom: 15px; }
+    ol { margin-left: 24px; margin-bottom: 15px; }
+    li { margin-bottom: 8px; }
+    li > ul, li > ol { margin-top: 8px; margin-bottom: 0; }
+    blockquote { border-left: 4px solid #e0e3fa; padding: 4px 12px; margin-bottom: 15px; color: #555; background: #fafaff; }
+    blockquote p { margin-bottom: 4px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 15px; font-size: 0.95rem; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: #f8f9fa; }
+    code { background: #f3f3f7; padding: 1px 4px; border-radius: 3px; font-size: 0.92em; word-break: break-all; }
+    pre { background: #f3f3f7; padding: 12px; border-radius: 6px; overflow-x: auto; margin-bottom: 15px; line-height: 1.5; }
+    pre code { background: none; padding: 0; word-break: normal; }
+    a { color: #667eea; }
+    .toc { background: #f8f9fa; border-radius: 6px; padding: 16px 20px; margin-bottom: 30px; }
+    .toc-title { font-weight: bold; margin-bottom: 8px; }
+    .toc ul { margin-bottom: 0; }
+    .toc li { margin-bottom: 2px; }
+    .links li { margin-bottom: 10px; }
+    .version { text-align: right; color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+    footer { text-align: center; padding: 30px; color: #666; }
+    footer a { color: #667eea; text-decoration: none; }
+    .footer-sep { margin: 0 6px; }
+    @media (max-width: 600px) { main { padding: 24px 16px; } header h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pyokomin のイベントとプロパティ 仕様書 v1</h1>
+    <p>仕様の版 1.0</p>
+  </header>
+
+  <div class="container">
+    <main>
+<p class="version">仕様の版 1.0・<a href="events-v1.schema.json">JSON Schema</a></p>
+<nav class="toc" aria-label="目次"><p class="toc-title">目次</p><ul><li><a href="#s1">1. あらまし</a></li><li><a href="#s2">2. つなぐ前の準備</a></li><li><a href="#s3">3. つなぐ（名乗り）</a></li><li><a href="#s4">4. やり取りの形</a><ul><li><a href="#s4-1">4-1. Pyokomin から届く物は3種類</a></li><li><a href="#s4-2">4-2. イベントの外枠</a></li><li><a href="#s4-3">4-3. 頼みと返事</a></li></ul></li><li><a href="#s5">5. イベントの種類</a><ul><li><a href="#s5-1">5-1. 誰にでも届くイベント（購読しなくても届く）</a></li><li><a href="#s5-2">5-2. 購読したときだけ届くイベント（§6）</a></li><li><a href="#s5-3">5-3. <code>chat.message</code>（発言1件につき1通）</a></li><li><a href="#s5-4">5-4. <code>chat.effect</code></a></li><li><a href="#s5-5">5-5. <code>share.arrived</code></a></li></ul></li><li><a href="#s6">6. 購読（<code>subscribe</code>）</a><ul><li><a href="#s6-1">6-1. 軽い形</a></li></ul></li><li><a href="#s7">7. プロパティ</a><ul><li><a href="#s7-1">7-1. 配信によらない物</a></li><li><a href="#s7-2">7-2. 配信ごとの物（<code>streamState</code>）</a></li></ul></li><li><a href="#s8">8. つなぎ直しと取りこぼし</a></li><li><a href="#s9">9. 履歴（<code>history</code>）</a></li><li><a href="#s10">10. 切れるとき</a></li><li><a href="#s11">11. 上限</a></li><li><a href="#s12">12. 互換の決まり</a></li><li><a href="#s13">13. 受け取る側の注意</a></li><li><a href="#changelog">変更履歴</a></li></ul></nav>
+<blockquote>
+<p>仕様の版: <strong>1.0</strong>（<code>specVersion</code>）
+この文書は、Pyokomin からチャットの出来事と配信の様子を受け取るアプリ（ここでは「外部アプリ」と呼びます）を作る人のための説明書です。</p>
+</blockquote>
+<h2 id="s1">1. あらまし</h2>
+<ul>
+<li>Pyokomin は、開いている YouTube の配信のチャットを読み、その出来事を <strong>WebSocket</strong> で外部アプリへ渡します。</li>
+<li>渡す物は2種類です。
+<ul>
+<li><strong>イベント</strong>: 起きたこと（発言が届いた・消えた・配信が始まった など）。起きたときに1通ずつ届きます。</li>
+<li><strong>プロパティ</strong>: いまの様子（開いている配信・数えた数・固定メッセージ など）。つないだときに全部を渡し、変わったら新しい値を知らせます。</li>
+</ul>
+</li>
+<li>v1 は<strong>読むだけ</strong>です。外部アプリから Pyokomin を操作することはできません。</li>
+<li>つなげるのは<strong>同じ PC の中から</strong>だけです。</li>
+<li>送ったら忘れます。Pyokomin は外部アプリの受け取りを待ちません。遅い外部アプリの分は古いイベントから捨て、そのことを知らせます（<a href="#s8">§8</a>）。</li>
+</ul>
+<h2 id="s2">2. つなぐ前の準備</h2>
+<ol>
+<li>Pyokomin の <strong>設定 → 連携</strong> で、外部アプリごとに<strong>連携の鍵</strong>を作ります。
+<ul>
+<li>鍵は <code>pyk1.&lt;鍵のID&gt;.&lt;秘密&gt;</code> の形の文字列です。作ったときに<strong>1回だけ</strong>表示されます。</li>
+<li>鍵を作るときに<strong>見せる範囲</strong>を選びます。
+<ul>
+<li><strong>数と状態だけ</strong>（<code>counts</code>）: 発言の本文・名前・アイコンなどを渡しません（<a href="#s6-1">§6-1</a> の軽い形）。メーターのような道具はこれで足ります。</li>
+<li><strong>コメントの本文まで</strong>（<code>text</code>）: 全部を渡します。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>同じ欄に出ている <strong>つなぐ先</strong>（<code>ws://127.0.0.1:&lt;番号&gt;/api/v1/events</code>）を外部アプリに入れます。
+<ul>
+<li>番号はふつう 8080 です。ほかのアプリが使っていると別の番号になり、そのときは欄に知らせが出ます。</li>
+</ul>
+</li>
+<li>連携の鍵が1つでもあれば、Pyokomin を起動するとサーバーは自動で始まります。</li>
+</ol>
+<p>鍵の扱い:</p>
+<ul>
+<li>鍵を URL・記録（ログ）・画面の写しに出さないでください。外部アプリの中の、利用者だけが読める所に置きます。</li>
+<li>鍵そのものは送りません。<a href="#s3">§3</a> の印だけを送ります。</li>
+<li>要らなくなった鍵は Pyokomin の設定で取り消せます。取り消すと、その鍵でつないでいる線はすぐ切れます。</li>
+</ul>
+<h2 id="s3">3. つなぐ（名乗り）</h2>
+<pre><code>外部アプリ                         Pyokomin
+   | ---- WebSocket でつなぐ ------&gt; |
+   | &lt;--- auth.challenge ----------- |  乱数
+   | ---- auth -------------------&gt; |  鍵の ID と、乱数への印
+   | &lt;--- auth.ok ------------------ |  見せる範囲
+   | &lt;--- properties（イベント）---- |  プロパティの全部
+   | ---- subscribe --------------&gt; |  （発言を受け取るなら）
+   | &lt;--- subscribed --------------- |
+   | &lt;--- イベントが続く ------------ |
+</code></pre>
+<ol>
+<li>
+<p>つなぐと、Pyokomin がすぐ <code>auth.challenge</code> を送ります。</p>
+<pre><code class="language-json">{&quot;type&quot;: &quot;auth.challenge&quot;, &quot;specVersion&quot;: &quot;1.0&quot;, &quot;challenge&quot;: &quot;q2Xc...（base64url の文字列）&quot;}
+</code></pre>
+</li>
+<li>
+<p>外部アプリは <strong>5 秒以内</strong>に <code>auth</code> を返します。</p>
+<pre><code class="language-json">{&quot;type&quot;: &quot;auth&quot;, &quot;keyId&quot;: &quot;&lt;鍵のID&gt;&quot;, &quot;signature&quot;: &quot;&lt;印&gt;&quot;}
+</code></pre>
+<ul>
+<li><code>keyId</code> は鍵の文字列の2つ目の部分です。</li>
+<li><strong>秘密</strong>は鍵の文字列の3つ目の部分を base64url（<code>=</code> なし）として開いた 32 バイトです。</li>
+<li><strong>印</strong>は、<code>challenge</code> の<strong>文字列そのものの UTF-8 のバイト</strong>に、秘密で HMAC-SHA256 をかけ、その結果を base64url（<code>=</code> なし）にした文字列です。<code>challenge</code> を base64 として開く必要はありません。</li>
+</ul>
+</li>
+<li>
+<p>合えば <code>auth.ok</code> が届き、続けてプロパティの全部が <code>properties</code> イベントで届きます（<a href="#s7">§7</a>）。</p>
+<pre><code class="language-json">{&quot;type&quot;: &quot;auth.ok&quot;, &quot;specVersion&quot;: &quot;1.0&quot;, &quot;scope&quot;: &quot;counts&quot;}
+</code></pre>
+<ul>
+<li><code>auth.ok</code> が届いたら、頼みを送ってかまいません。<code>properties</code> イベントは、その頼みの返事より先に届きます。</li>
+</ul>
+</li>
+<li>
+<p>合わない・5 秒以内に来ない・形が違うときは、線が切れます（<a href="#s10">§10</a>）。</p>
+</li>
+</ol>
+<p>名乗りの前は、Pyokomin は <code>auth.challenge</code> のほかは何も送らず、<code>auth</code> のほかは何も受けません。</p>
+<p>ブラウザで印を作る例（<code>crypto.subtle</code> が使えるとき）:</p>
+<pre><code class="language-js">async function sign(token, challenge) {
+  const [, keyId, secretB64] = token.trim().split('.');
+  const b64 = secretB64.replace(/-/g, '+').replace(/_/g, '/');
+  const secret = Uint8Array.from(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)), c =&gt; c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(challenge)));
+  const signature = btoa(String.fromCharCode(...mac)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return { keyId, signature };
+}
+</code></pre>
+<h2 id="s4">4. やり取りの形</h2>
+<h3 id="s4-1">4-1. Pyokomin から届く物は3種類</h3>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>見分け方</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名乗りの物</td>
+<td><code>type</code> が <code>auth.challenge</code>・<code>auth.ok</code></td>
+<td><a href="#s3">§3</a></td>
+</tr>
+<tr>
+<td>頼みへの返事</td>
+<td><code>replyTo</code> がある</td>
+<td><code>properties</code>・<code>subscribed</code>・<code>history</code>・<code>error</code></td>
+</tr>
+<tr>
+<td>イベント</td>
+<td><code>eventId</code> がある</td>
+<td><code>chat.message</code> など</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s4-2">4-2. イベントの外枠</h3>
+<pre><code class="language-json">{
+  &quot;specVersion&quot;: &quot;1.0&quot;,
+  &quot;eventId&quot;: &quot;8a1c...（UUID）&quot;,
+  &quot;seq&quot;: 1234,
+  &quot;type&quot;: &quot;chat.message&quot;,
+  &quot;occurredAt&quot;: &quot;2026-12-03T10:15:30.123456Z&quot;,
+  &quot;stream&quot;: {&quot;videoId&quot;: &quot;...&quot;},
+  &quot;data&quot;: { }
+}
+</code></pre>
+<ul>
+<li><code>eventId</code>: イベントごとに違う ID。つなぎ直したときの「続きから」に使います（<a href="#s8">§8</a>）。</li>
+<li><code>seq</code>: 届いた順の番号。Pyokomin が起動している間は増え続けます（起動し直すと 1 からです）。番号が飛んでも、それだけで抜けたとは限りません（購読で絞った分は届かないためです）。</li>
+<li><code>occurredAt</code>: Pyokomin がそのイベントを作った時刻（UTC）。発言が YouTube で書かれた時刻は <code>data.message.publishedAt</code> を使ってください。</li>
+<li>時刻はどれも ISO 8601 の UTC（末尾 <code>Z</code>）です。秒の下の桁は 0〜6 桁で決まっていません（<code>publishedAt</code> はいつも 6 桁）。桁の数を当てにせず、時刻として読んでください。</li>
+<li><code>stream</code>: 配信ごとのイベントだけに付きます。どの配信の出来事かを表します。</li>
+<li><code>data</code>: 中身。種類ごとに <a href="#s5">§5</a> のとおりです。</li>
+<li><code>dropped</code>（あるときだけ）: この1通の前に、遅れのため捨てたイベントの数（<a href="#s8">§8</a>）。返事（<code>replyTo</code> のある物）に付くこともあります。</li>
+<li><code>resent</code>（あるときだけ）: 「続きから」で送り直した物は <code>true</code>（<a href="#s8">§8</a>）。</li>
+</ul>
+<h3 id="s4-3">4-3. 頼みと返事</h3>
+<ul>
+<li>頼みには外部アプリが決めた <code>id</code>（1〜64 文字の文字列）を付けます。返事には同じ値が <code>replyTo</code> で付きます。</li>
+<li>返事は頼んだ順に届くとは限りません（履歴は読むのに時間がかかるため、あとの頼みの返事が先に届くことがあります）。<code>replyTo</code> で結んでください。</li>
+<li>1通は <strong>4KB まで</strong>です。</li>
+<li>知らない種類の頼みには <code>{&quot;replyTo&quot;: &quot;...&quot;, &quot;type&quot;: &quot;error&quot;, &quot;error&quot;: &quot;unsupported&quot;}</code> が返ります（線は切れません）。v1 の中で頼みの種類が増えることがあるためです。</li>
+<li>形が違う頼み（欄の型が違う・知らない欄がある・長すぎる〔<a href="#s11">§11</a>〕）は、線が切れます（<code>4400</code>）。</li>
+</ul>
+<p>返事の <code>error</code> の値:</p>
+<table>
+<thead>
+<tr>
+<th>値</th>
+<th>わけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unsupported</code></td>
+<td>知らない頼みの種類</td>
+</tr>
+<tr>
+<td><code>rateLimited</code></td>
+<td>回数の上限を超えた（<a href="#s11">§11</a>）</td>
+</tr>
+<tr>
+<td><code>unknownStream</code></td>
+<td>開いていない配信の履歴を頼んだ</td>
+</tr>
+<tr>
+<td><code>badCursor</code></td>
+<td>履歴の <code>before</code> が読めない</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>Pyokomin の中で読めなかった</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s5">5. イベントの種類</h2>
+<h3 id="s5-1">5-1. 誰にでも届くイベント（購読しなくても届く）</h3>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th><code>stream</code></th>
+<th><code>data</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>properties</code></td>
+<td>なし</td>
+<td>名乗りが通った直後に1回。プロパティの全部（<a href="#s7">§7</a>）</td>
+</tr>
+<tr>
+<td><code>streams.changed</code></td>
+<td>なし</td>
+<td><code>{&quot;streams&quot;: [...]}</code> 開いている配信の一覧が変わった</td>
+</tr>
+<tr>
+<td><code>focus.changed</code></td>
+<td>なし</td>
+<td><code>{&quot;videoId&quot;: &quot;...&quot; または null}</code> 焦点の配信が替わった</td>
+</tr>
+<tr>
+<td><code>lanes.changed</code></td>
+<td>あり</td>
+<td><code>{&quot;lanes&quot;: [...]}</code> その配信のレーンの一覧が変わった</td>
+</tr>
+<tr>
+<td><code>info.changed</code></td>
+<td>あり</td>
+<td>その配信の情報（<a href="#s7-2">§7-2</a>）</td>
+</tr>
+<tr>
+<td><code>counters.changed</code></td>
+<td>あり</td>
+<td>Pyokomin が数えた数（<a href="#s7-2">§7-2</a>）。配信ごとに<strong>最大1秒に1回</strong>にまとめて届く</td>
+</tr>
+<tr>
+<td><code>youtube.changed</code></td>
+<td>あり</td>
+<td>YouTube が出している数（<a href="#s7-2">§7-2</a>）</td>
+</tr>
+<tr>
+<td><code>pinned.changed</code></td>
+<td>あり</td>
+<td>いまの固定メッセージ（<a href="#s7-2">§7-2</a>）</td>
+</tr>
+<tr>
+<td><code>poll.changed</code></td>
+<td>あり</td>
+<td>いまのアンケート（<a href="#s7-2">§7-2</a>）</td>
+</tr>
+<tr>
+<td><code>stream.started</code></td>
+<td>あり</td>
+<td><code>{&quot;startedAt&quot;: &quot;時刻&quot; または null}</code> 待機所から配信が始まった</td>
+</tr>
+<tr>
+<td><code>stream.ended</code></td>
+<td>あり</td>
+<td><code>{}</code> 配信が終わった</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>なし</td>
+<td><code>{&quot;message&quot;: &quot;...&quot;}</code> Pyokomin の設定で「テストを送る」を押した</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>&lt;名前&gt;.changed</code> には、変わった部分ではなく<strong>新しい値を丸ごと</strong>入れます。</li>
+<li>発言（<code>chat.message</code>）に、まだ知らせていないレーンの ID が入るときは、その前に <code>lanes.changed</code> が届きます。</li>
+</ul>
+<h3 id="s5-2">5-2. 購読したときだけ届くイベント（§6）</h3>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>既定で選ばれる</th>
+<th><code>data</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chat.message</code></td>
+<td>はい</td>
+<td>発言1件（<a href="#s5-3">§5-3</a>）</td>
+</tr>
+<tr>
+<td><code>chat.deleted</code></td>
+<td>はい</td>
+<td><code>{&quot;messageIds&quot;: [&quot;...&quot;, ...]}</code> 消えた発言の ID。受け取っていない ID も混ざることがあるので、知らない ID は無視してください</td>
+</tr>
+<tr>
+<td><code>chat.effect</code></td>
+<td>いいえ</td>
+<td>ギフトなどの演出の行（<a href="#s5-4">§5-4</a>）</td>
+</tr>
+<tr>
+<td><code>share.arrived</code></td>
+<td>いいえ</td>
+<td>Pyokomin のファイル共有が届いた（<a href="#s5-5">§5-5</a>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s5-3">5-3. <code>chat.message</code>（発言1件につき1通）</h3>
+<pre><code class="language-json">{
+  &quot;origin&quot;: &quot;live&quot;,
+  &quot;message&quot;: {
+    &quot;id&quot;: &quot;...&quot;,
+    &quot;publishedAt&quot;: &quot;2026-12-03T10:15:29.876543Z&quot;,
+    &quot;kind&quot;: &quot;normal&quot;,
+    &quot;segments&quot;: [
+      {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;こんにちは &quot;},
+      {&quot;type&quot;: &quot;emoji&quot;, &quot;name&quot;: &quot;:wave:&quot;, &quot;imageUrl&quot;: &quot;https://...&quot;, &quot;custom&quot;: true},
+      {&quot;type&quot;: &quot;link&quot;, &quot;text&quot;: &quot;example.com&quot;, &quot;url&quot;: &quot;https://example.com/&quot;}
+    ],
+    &quot;author&quot;: {
+      &quot;channelId&quot;: &quot;UC...&quot;,
+      &quot;handle&quot;: &quot;@someone&quot;,
+      &quot;iconUrl&quot;: &quot;https://...&quot;,
+      &quot;memberBadgeUrl&quot;: &quot;https://... または null&quot;,
+      &quot;role&quot;: &quot;member&quot;,
+      &quot;memberMonths&quot;: 6
+    }
+  },
+  &quot;marks&quot;: {&quot;firstComment&quot;: true, &quot;channelVisit&quot;: null, &quot;gapDays&quot;: null, &quot;renamed&quot;: false, &quot;own&quot;: false},
+  &quot;lanes&quot;: [&quot;&lt;レーンのID&gt;&quot;, ...]
+}
+</code></pre>
+<p><strong>事実</strong>（<code>message</code>）:</p>
+<table>
+<thead>
+<tr>
+<th>欄</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>origin</code></td>
+<td><code>live</code>（ライブの行）／<code>replay</code>（リプレイ欄の行）。購読の既定では <code>live</code> だけ届く</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>発言の ID（YouTube の ID）。<code>chat.deleted</code> の ID と突き合わせる</td>
+</tr>
+<tr>
+<td><code>publishedAt</code></td>
+<td>YouTube で書かれた時刻（UTC・マイクロ秒まで）。<strong>勢いなどの計算はこの時刻で</strong></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>normal</code>・<code>superchat</code>・<code>sticker</code>・<code>membership</code>（<a href="#s12">§12</a> のとおり増えることがある）</td>
+</tr>
+<tr>
+<td><code>segments</code></td>
+<td>本文の部品。<code>text</code>（文字）・<code>emoji</code>（<code>name</code>・<code>imageUrl</code>・<code>custom</code>）・<code>link</code>（<code>text</code>・<code>url</code>）。https でない URL は <code>null</code></td>
+</tr>
+<tr>
+<td><code>author.channelId</code>・<code>handle</code>・<code>iconUrl</code>・<code>memberBadgeUrl</code></td>
+<td>書いた人。分からなければ <code>null</code></td>
+</tr>
+<tr>
+<td><code>author.role</code></td>
+<td><code>owner</code>（配信者）・<code>moderator</code>・<code>member</code>・<code>viewer</code>（一般）・<code>unknown</code></td>
+</tr>
+<tr>
+<td><code>author.memberMonths</code></td>
+<td>メンバー歴（月の数・新規は 0）。メンバーでない・読めないときは <code>null</code></td>
+</tr>
+<tr>
+<td><code>superchat</code></td>
+<td><code>kind</code> が <code>superchat</code> のとき: <code>{&quot;amount&quot;: &quot;表示の文（例 ￥500）&quot;, &quot;value&quot;: 500, &quot;currency&quot;: &quot;JPY&quot;, &quot;tier&quot;: 数または null}</code></td>
+</tr>
+<tr>
+<td><code>sticker</code></td>
+<td><code>kind</code> が <code>sticker</code> のとき: <code>{&quot;amount&quot;, &quot;value&quot;, &quot;currency&quot;, &quot;imageUrl&quot;, &quot;alt&quot;}</code>（<code>imageUrl</code>・<code>alt</code> は <code>null</code> のことがある）</td>
+</tr>
+<tr>
+<td><code>membership</code></td>
+<td><code>kind</code> が <code>membership</code> のとき: <code>{&quot;type&quot;, &quot;months&quot;, &quot;levelName&quot;, &quot;giftCount&quot;}</code>。<code>type</code> は <code>join</code>（新規）・<code>milestone</code>（継続）・<code>gift</code>（ギフトを贈った）・<code>giftReceived</code>（ギフトを受けた）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>金額は、<code>amount</code> が人に見せる文、<code>value</code> が数です。通貨は <code>currency</code> で、分からないこともあります。通貨をまたいで足すときは、外部アプリが決めてください。</li>
+</ul>
+<p><strong>見立て</strong>（<code>marks</code>。Pyokomin が届いた瞬間に決めた物）:</p>
+<table>
+<thead>
+<tr>
+<th>欄</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>firstComment</code></td>
+<td>この配信で、その人の最初の発言か（Pyokomin が記録を始めてから。途中から開いた配信では、それより前は分かりません）。<code>true</code>・<code>false</code>・<code>null</code>（<strong>分からない</strong>。例: リプレイを途中から読んだ所）。購読の <code>marks</code> の <code>firstComment</code> は <code>true</code> の物だけに合います</td>
+</tr>
+<tr>
+<td><code>channelVisit</code></td>
+<td><code>first</code>（チャンネル初）・<code>returning</code>（おひさしぶり）・<code>null</code>。<strong>自分のチャンネルの配信だけ</strong>で付きます</td>
+</tr>
+<tr>
+<td><code>gapDays</code></td>
+<td>おひさしぶりの日数（<code>returning</code> のときだけ）</td>
+</tr>
+<tr>
+<td><code>renamed</code></td>
+<td>最近 @ハンドルを変えた人か</td>
+</tr>
+<tr>
+<td><code>own</code></td>
+<td>Pyokomin でログインしている自分の発言か</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合ったレーン</strong>（<code>lanes</code>）: その発言が合ったレーンの ID。名前はプロパティの <code>lanes</code> から引きます（<a href="#s7">§7</a>）。届いた瞬間の条件で照らした結果です。「続きから」で送り直した発言には、今はもう無いレーン（消したレーン）の ID が入ることがあります。</p>
+<ul>
+<li>同じ配信の同じ発言は1回だけ届きます。</li>
+<li>Pyokomin で配信を開く前の発言はイベントでは届きません。要るときは履歴を頼みます（<a href="#s9">§9</a>）。</li>
+</ul>
+<h3 id="s5-4">5-4. <code>chat.effect</code></h3>
+<pre><code class="language-json">{&quot;key&quot;: &quot;fx-...&quot;, &quot;at&quot;: &quot;時刻&quot;, &quot;kind&quot;: &quot;...&quot;, &quot;raw&quot;: { }}
+</code></pre>
+<ul>
+<li>YouTube の新しいギフトの行など、発言でない演出の行です。</li>
+<li><code>kind</code> の値は YouTube の作りによって変わるので、<strong>保証しません</strong>。</li>
+<li><code>raw</code> は YouTube の内部データ（計測の値を抜いた物）で、形は保証しません。軽い形では <code>null</code> です。</li>
+</ul>
+<h3 id="s5-5">5-5. <code>share.arrived</code></h3>
+<pre><code class="language-json">{&quot;kind&quot;: &quot;file&quot;, &quot;name&quot;: &quot;ファイル名&quot;, &quot;own&quot;: false}
+</code></pre>
+<ul>
+<li>Pyokomin のファイル共有が届いたことの知らせです。<code>own</code> は自分が上げた物か。</li>
+<li><code>kind</code> は v1 では <code>file</code> だけです（ほかの値が足されることがあります）。</li>
+<li>軽い形では <code>name</code> が <code>null</code> です。</li>
+</ul>
+<h2 id="s6">6. 購読（<code>subscribe</code>）</h2>
+<p><code>chat.message</code> などの <a href="#s5-2">§5-2</a> のイベントは、購読するまで届きません。</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;s1&quot;, &quot;type&quot;: &quot;subscribe&quot;, &quot;types&quot;: [&quot;chat.message&quot;, &quot;chat.deleted&quot;], &quot;origins&quot;: [&quot;live&quot;],
+ &quot;kinds&quot;: [&quot;superchat&quot;], &quot;marks&quot;: [&quot;firstComment&quot;], &quot;lanes&quot;: [&quot;&lt;レーンのID&gt;&quot;], &quot;light&quot;: false, &quot;resumeFrom&quot;: null}
+</code></pre>
+<ul>
+<li>欄はどれも省けます。省いた欄は絞りません。</li>
+<li>何度でも出し直せます。あとの物が前の物を置き換えます。</li>
+<li>返事は <code>{&quot;replyTo&quot;: &quot;s1&quot;, &quot;type&quot;: &quot;subscribed&quot;}</code> です（<code>resumeFrom</code> があるときは <a href="#s8">§8</a>）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>欄</th>
+<th>中身</th>
+<th>省いたとき</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>types</code></td>
+<td><a href="#s5-2">§5-2</a> の種類から選ぶ</td>
+<td><code>chat.message</code> と <code>chat.deleted</code></td>
+</tr>
+<tr>
+<td><code>origins</code></td>
+<td><code>live</code>・<code>replay</code></td>
+<td><code>live</code> だけ</td>
+</tr>
+<tr>
+<td><code>kinds</code></td>
+<td><code>chat.message</code> の <code>kind</code></td>
+<td>全部</td>
+</tr>
+<tr>
+<td><code>marks</code></td>
+<td><code>firstComment</code>・<code>channelFirst</code>・<code>channelReturning</code>・<code>renamed</code>・<code>own</code> の<strong>どれかが付いた</strong>発言</td>
+<td>全部</td>
+</tr>
+<tr>
+<td><code>lanes</code></td>
+<td>レーンの ID の<strong>どれかに合った</strong>発言</td>
+<td>全部</td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td><code>true</code> なら軽い形で受け取る</td>
+<td>鍵の範囲どおり</td>
+</tr>
+<tr>
+<td><code>resumeFrom</code></td>
+<td>最後に受け取った <code>eventId</code>（<a href="#s8">§8</a>）</td>
+<td>今から先だけ</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>origins</code>・<code>kinds</code>・<code>marks</code>・<code>lanes</code> は <code>chat.message</code> だけを絞ります。</li>
+<li>一覧に無い値を入れると、形が違う頼みとして線が切れます（<code>types</code>・<code>origins</code>・<code>kinds</code>・<code>marks</code>）。<code>lanes</code> は一覧で確かめないので、知らない ID を入れても切れません（どの発言にも合わないだけです）。</li>
+</ul>
+<h3 id="s6-1">6-1. 軽い形</h3>
+<p>「数と状態だけ」の鍵でつないだとき、または <code>light: true</code> で購読したときは、人が書いた文と人を見分ける物を外した<strong>軽い形</strong>で届きます。</p>
+<table>
+<thead>
+<tr>
+<th>物</th>
+<th>軽い形で外れる物（欄が無い、または <code>null</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chat.message</code></td>
+<td><code>segments</code>・<code>author</code> の <code>channelId</code>・<code>handle</code>・<code>iconUrl</code>・<code>memberBadgeUrl</code>・<code>sticker</code> の <code>imageUrl</code>・<code>alt</code></td>
+</tr>
+<tr>
+<td><code>chat.effect</code></td>
+<td><code>raw</code></td>
+</tr>
+<tr>
+<td><code>share.arrived</code></td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td><code>pinned</code></td>
+<td><code>text</code></td>
+</tr>
+<tr>
+<td><code>poll</code></td>
+<td><code>question</code>・選択肢の <code>text</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>kind</code>・金額・<code>role</code>・<code>memberMonths</code>・<code>marks</code>・<code>lanes</code>・<code>id</code>・<code>publishedAt</code> と、数と配信の情報は残ります。</p>
+<p>鍵の範囲より広い物は、頼んでも届きません。</p>
+<h2 id="s7">7. プロパティ</h2>
+<p>名乗りが通った直後に <code>properties</code> イベントで、また <code>properties.get</code> を頼むと返事で、全部が届きます。</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;p1&quot;, &quot;type&quot;: &quot;properties.get&quot;}
+</code></pre>
+<p>返事は <code>{&quot;replyTo&quot;: &quot;p1&quot;, &quot;type&quot;: &quot;properties&quot;, &quot;data&quot;: { 下の全部 }}</code> です。名乗りの直後のイベントでは、同じ物が <code>data</code> に入ります。</p>
+<pre><code class="language-json">{
+  &quot;streams&quot;: [{&quot;videoId&quot;: &quot;...&quot;, &quot;title&quot;: &quot;...&quot;, &quot;channel&quot;: {&quot;id&quot;: &quot;UC...&quot;, &quot;name&quot;: &quot;...&quot;}}],
+  &quot;focus&quot;: &quot;&lt;videoId&gt; または null&quot;,
+  &quot;version&quot;: {&quot;app&quot;: &quot;1.1.260&quot;, &quot;specVersion&quot;: &quot;1.0&quot;},
+  &quot;lanes&quot;: {&quot;&lt;videoId&gt;&quot;: [{&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;メイン&quot;, &quot;main&quot;: true}, ...]},
+  &quot;streamState&quot;: {
+    &quot;&lt;videoId&gt;&quot;: {&quot;info&quot;: { }, &quot;counters&quot;: { }, &quot;youtube&quot;: { }, &quot;pinned&quot;: null, &quot;poll&quot;: null}
+  }
+}
+</code></pre>
+<h3 id="s7-1">7-1. 配信によらない物</h3>
+<table>
+<thead>
+<tr>
+<th>名前</th>
+<th>中身</th>
+<th>変わったら</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>streams</code></td>
+<td>開いている配信（開いた順）。Pyokomin は同時にいくつも開ける</td>
+<td><code>streams.changed</code></td>
+</tr>
+<tr>
+<td><code>focus</code></td>
+<td>Pyokomin でいま前に出ている配信</td>
+<td><code>focus.changed</code></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Pyokomin の版と仕様の版</td>
+<td>変わらない</td>
+</tr>
+<tr>
+<td><code>lanes</code></td>
+<td>配信ごとのレーンの一覧（<code>id</code>・<code>name</code>・メインか）</td>
+<td><code>lanes.changed</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s7-2">7-2. 配信ごとの物（<code>streamState</code>）</h3>
+<p>まだ読めていない物は <code>null</code> か、欄がありません。</p>
+<p><strong><code>info</code></strong>（配信の情報）:</p>
+<pre><code class="language-json">{&quot;title&quot;: &quot;...&quot;, &quot;channel&quot;: {&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot;}, &quot;kind&quot;: &quot;live&quot;, &quot;premiere&quot;: false,
+ &quot;startedAt&quot;: &quot;時刻&quot;, &quot;own&quot;: false, &quot;restriction&quot;: null}
+</code></pre>
+<ul>
+<li><code>kind</code>: <code>upcoming</code>（待機所）・<code>live</code>（配信中）・<code>ended</code>（終わった）・<code>null</code>。</li>
+<li><code>premiere</code>: プレミア公開か。分からなければ <code>null</code>。</li>
+<li><code>own</code>: Pyokomin でログインしている自分のチャンネルの配信か。</li>
+<li><code>restriction</code>: 書き込みに制限があれば <code>restricted</code>。</li>
+</ul>
+<p><strong><code>counters</code></strong>（Pyokomin が数えた数・配信の始まりからの合計）:</p>
+<pre><code class="language-json">{
+  &quot;comments&quot;: {&quot;total&quot;: 1200, &quot;owner&quot;: 3, &quot;moderator&quot;: 20, &quot;member&quot;: 400, &quot;viewer&quot;: 770, &quot;unknown&quot;: 7},
+  &quot;commenters&quot;: {&quot;total&quot;: 310, &quot;owner&quot;: 1, &quot;moderator&quot;: 4, &quot;member&quot;: 90, &quot;viewer&quot;: 210, &quot;unknown&quot;: 5},
+  &quot;firstCommenters&quot;: 300,
+  &quot;superchats&quot;: {&quot;count&quot;: 12, &quot;byCurrency&quot;: {&quot;JPY&quot;: 15000, &quot;USD&quot;: 20}},
+  &quot;stickers&quot;: {&quot;count&quot;: 3, &quot;byCurrency&quot;: {&quot;JPY&quot;: 1200}},
+  &quot;memberships&quot;: {&quot;join&quot;: 5, &quot;milestone&quot;: 8, &quot;gift&quot;: 2, &quot;giftReceived&quot;: 15, &quot;giftsTotal&quot;: 15},
+  &quot;lanes&quot;: {&quot;&lt;レーンのID&gt;&quot;: 42},
+  &quot;countedFrom&quot;: &quot;時刻&quot;,
+  &quot;complete&quot;: true
+}
+</code></pre>
+<ul>
+<li>数はライブの行だけです（リプレイ欄の行は数えません）。</li>
+<li><code>byCurrency</code> の鍵は通貨の記号（<code>JPY</code> など）で、通貨が分からない分は <code>&quot;unknown&quot;</code> に入ります。金額は小数のことがあります（<code>15000.0</code> のように出ることもあります）。</li>
+<li><code>commenters</code> は人の数です。</li>
+<li><code>countedFrom</code> は数え始めた時刻（Pyokomin の記録の最初）、<code>complete</code> は配信の始まりから記録があるかです。<code>false</code> のときは、それより前の分が欠けています。</li>
+<li>数え終わる前は <code>counters</code> が <code>null</code> のことがあります。</li>
+<li><strong>勢い（1分あたりの件数）・割合・最高記録などの計算は持ちません。</strong> 発言の <code>publishedAt</code> から外部アプリが出してください。</li>
+</ul>
+<p><strong><code>youtube</code></strong>（YouTube が出している数）:</p>
+<pre><code class="language-json">{&quot;viewers&quot;: {&quot;value&quot;: 1234, &quot;readAt&quot;: &quot;時刻&quot;}, &quot;likes&quot;: {&quot;value&quot;: 567, &quot;readAt&quot;: &quot;時刻&quot;}}
+</code></pre>
+<ul>
+<li>読めていない物は <code>null</code> です。高評価の数は、Pyokomin が読んでいる間だけ入ります（自分の配信では入りません）。</li>
+</ul>
+<p><strong><code>pinned</code></strong>（いまの固定メッセージ・無ければ <code>null</code>）: <code>{&quot;text&quot;: &quot;...&quot;}</code></p>
+<p><strong><code>poll</code></strong>（いまのアンケート・無ければ <code>null</code>）:</p>
+<pre><code class="language-json">{&quot;question&quot;: &quot;...&quot;, &quot;choices&quot;: [{&quot;text&quot;: &quot;...&quot;, &quot;percent&quot;: 40}], &quot;votes&quot;: 120, &quot;ended&quot;: false}
+</code></pre>
+<ul>
+<li><code>percent</code> は YouTube が見せているときだけ数です（見せていなければ <code>null</code>）。<code>votes</code> も読めなければ <code>null</code> です。</li>
+</ul>
+<h2 id="s8">8. つなぎ直しと取りこぼし</h2>
+<ul>
+<li><strong>遅い外部アプリ</strong>: Pyokomin は外部アプリごとに送り待ちの列を持ちます。列が 500 通を超えると、古いイベントから捨てます。捨てたときは、次に届く1通に <code>&quot;dropped&quot;: 捨てた数</code> が付きます。返事と名乗りの物は捨てません。</li>
+<li><strong>つなぎ直したとき</strong>: 購読の <code>resumeFrom</code> に、最後に受け取った <code>eventId</code> を入れます。
+<ul>
+<li>Pyokomin が直近 1000 通の中にその <code>eventId</code> を持っていれば、返事が <code>{&quot;type&quot;: &quot;subscribed&quot;, &quot;resume&quot;: &quot;ok&quot;}</code> になり、その次からの分が <code>&quot;resent&quot;: true</code> を付けて送り直されます（今の購読と鍵の範囲で絞ります）。届く順は、この返事が先で、そのあとに送り直しの分です。</li>
+<li>送り直す発言に、この線へまだ知らせていないレーンの ID があれば、その前に<strong>今の</strong>レーンの一覧が <code>lanes.changed</code> で届きます。これは今の値なので <code>resent</code> は付きません。</li>
+<li>持っていなければ <code>&quot;resume&quot;: &quot;gap&quot;</code> です。抜けた分は履歴（<a href="#s9">§9</a>）や <code>properties.get</code> で埋めてください。</li>
+</ul>
+</li>
+<li>購読は線ごとです。つなぎ直したら、名乗りのあとに購読をもう一度送ってください（送らなければ、購読したときだけ届くイベントは届きません）。</li>
+<li>つなぎ直すときは、間を空けてください（例: 1 秒・2 秒・4 秒…と延ばし、上限を決める）。</li>
+</ul>
+<h2 id="s9">9. 履歴（<code>history</code>）</h2>
+<p>Pyokomin が持っている過去の発言を、頼んだときだけ返します。イベントとしては流しません（つないだ瞬間に昔のコメントが届いて困るアプリを作らないためです）。</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;h1&quot;, &quot;type&quot;: &quot;history&quot;, &quot;stream&quot;: &quot;&lt;videoId&gt;&quot;, &quot;before&quot;: null, &quot;limit&quot;: 100}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>欄</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stream</code></td>
+<td>開いている配信の videoId</td>
+</tr>
+<tr>
+<td><code>before</code></td>
+<td>続きの印。最初は省くか <code>null</code>（いちばん新しい所から）</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>1〜200（省くと 100）</td>
+</tr>
+</tbody>
+</table>
+<p>返事:</p>
+<pre><code class="language-json">{&quot;replyTo&quot;: &quot;h1&quot;, &quot;type&quot;: &quot;history&quot;, &quot;stream&quot;: {&quot;videoId&quot;: &quot;...&quot;},
+ &quot;messages&quot;: [ { }, ... ], &quot;next&quot;: &quot;&lt;続きの印&gt; または null&quot;, &quot;source&quot;: &quot;record&quot;, &quot;countedFrom&quot;: &quot;時刻&quot;}
+</code></pre>
+<ul>
+<li><code>messages</code> の1件は <code>chat.message</code> の <code>data</code> と同じ形で、<strong>1ページの中は古い順</strong>です。</li>
+<li><code>next</code> を次の頼みの <code>before</code> に入れると、さらに前のページが返ります。<code>null</code> なら終わりです。印の中身は決まっていないので、組み立てたり読んだりしないでください。</li>
+<li><code>source</code>: <code>record</code>（Pyokomin の記録から）／<code>memory</code>（記録の無い配信で、いま持っている分から）。</li>
+<li><code>countedFrom</code>: 持っている分の最初の時刻。これより前は返せません。</li>
+<li><code>lanes</code> と <code>marks</code> は、<strong>頼んだときの今の条件</strong>で照らします（イベントのときと違うことがあります）。</li>
+<li>鍵の範囲・購読の <code>light</code> が軽い形なら、履歴も軽い形です。</li>
+<li>公開しない行（削除の知らせなど）は飛ばすので、<code>messages</code> が <code>limit</code> より少ないことがあります。それでも <code>next</code> があれば続きがあります。</li>
+</ul>
+<h2 id="s10">10. 切れるとき</h2>
+<p>WebSocket の閉じる番号（close code）:</p>
+<table>
+<thead>
+<tr>
+<th>番号</th>
+<th>わけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>4400</code></td>
+<td>形の違う1通（JSON でない・欄が違う・名乗りの前に別の物を送った・バイナリ）</td>
+</tr>
+<tr>
+<td><code>4401</code></td>
+<td>鍵が違う・知らない鍵</td>
+</tr>
+<tr>
+<td><code>4408</code></td>
+<td>5 秒以内に名乗らなかった</td>
+</tr>
+<tr>
+<td><code>4409</code></td>
+<td>鍵を取り消した</td>
+</tr>
+<tr>
+<td><code>4413</code></td>
+<td>1通が 4KB を超えた</td>
+</tr>
+<tr>
+<td><code>4000</code></td>
+<td>Pyokomin が口を閉じた（終了・サーバーを止めた）</td>
+</tr>
+</tbody>
+</table>
+<p>WebSocket につなぐ前に断ることもあります（HTTP の答え）:</p>
+<table>
+<thead>
+<tr>
+<th>答え</th>
+<th>わけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>503</code></td>
+<td>つないでいる線が多すぎる（16 本まで）</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>名乗りの失敗が続いた（同じ接続元から 1 分に 10 回で、1 分断る）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>4401</code>・<code>4409</code> で切れたら、鍵が使えないということです。同じ鍵でつなぎ直し続けないでください（利用者に知らせてください）。</li>
+<li>つなげないときは、Pyokomin が起動していないか、つなぐ先の番号が違うことが多いです。</li>
+</ul>
+<h2 id="s11">11. 上限</h2>
+<table>
+<thead>
+<tr>
+<th>物</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>つなぐ線</td>
+<td>16 本</td>
+</tr>
+<tr>
+<td>受ける1通</td>
+<td>4KB</td>
+</tr>
+<tr>
+<td><code>properties.get</code> と <code>subscribe</code></td>
+<td>合わせて 10 秒に 10 回（線ごと）</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>10 秒に 5 回（線ごと）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>回数には、受けた頼みだけを数えます。<code>rateLimited</code> で断られた頼みは数えません。
+| 送り待ちの列 | 500 通（超えたら古いイベントから捨てる） |
+| 続きからの窓 | 直近 1000 通 |
+| 頼みの <code>id</code>・<code>history</code> の <code>stream</code> | 64 文字（超えたら <code>4400</code>） |
+| <code>history</code> の <code>before</code> | 512 文字（超えたら <code>4400</code>） |
+| 名乗りの <code>signature</code> | 128 文字（超えたら <code>4400</code>） |</li>
+</ul>
+<h2 id="s12">12. 互換の決まり</h2>
+<ul>
+<li>v1 の中では<strong>足すだけ</strong>です。欄・イベントの種類・頼みの種類・<code>kind</code> などの値が増えることがあります。既にある欄の意味は変えず、消しません。</li>
+<li>外部アプリは、<strong>知らない欄・知らない種類・知らない値を無視</strong>してください（落ちないでください）。</li>
+<li>壊す変更は v2（別の口）で行います。</li>
+<li><code>specVersion</code> は仕様の版で、Pyokomin の版とは別に数えます。</li>
+</ul>
+<h2 id="s13">13. 受け取る側の注意</h2>
+<ul>
+<li>本文・名前・題名・固定メッセージ・アンケートの文は、配信を見ている誰でも書ける文字です。<strong>文字として扱ってください</strong>。HTML に入れるときは必ず逃がす（ブラウザなら <code>textContent</code> を使う）、読み上げのソフトの命令として読ませない、など。</li>
+<li>画像の URL（絵文字・アイコン・バッジ・ステッカー）は https の物だけが入ります。読む前に、YouTube の画像の置き場所かどうかを確かめてください。Pyokomin 自身が読むのは次の置き場所だけです（ホスト名の完全一致。<code>*.</code> は、その下の名前すべて）: <code>yt3.ggpht.com</code>・<code>yt4.ggpht.com</code>・<code>*.googleusercontent.com</code>・<code>i.ytimg.com</code>・<code>www.gstatic.com</code>・<code>fonts.gstatic.com</code>（ふつうの絵文字の絵）。YouTube の都合で増えることがあるので、読めなかった画像は文字（絵文字なら <code>name</code>）で出す形にしておくと安全です。</li>
+<li>受け取った内容を PC の外へ送るかは、外部アプリの判断です。送るなら、利用者にそのことを伝えてください。</li>
+<li>鍵を記録や画面に出さないでください（<a href="#s2">§2</a>）。</li>
+</ul>
+<h2 id="changelog">変更履歴</h2>
+<ul>
+<li>1.0（2026-12-03）: 最初の版。同じ日に、JSON Schema と実物の突き合わせ（<code>events-v1.schema.json</code>）で分かった所を書き足した（<code>firstComment</code> の <code>null</code>・時刻の桁・返事の順・購読は線ごと・続きからの順・断られた頼みは数えない・<code>byCurrency</code> の <code>unknown</code>・null になりうる欄・<code>properties.get</code> の返事の形・知らない ID・長さの上限・続きからの <code>lanes.changed</code>・画像の置き場所の一覧）</li>
+</ul>
+
+    </main>
+
+    <footer>
+      <a href="index.html">開発する人向けの入口</a>
+      <span class="footer-sep">・</span>
+      <a href="../index.html">ホームページに戻る</a>
+    </footer>
+  </div>
+</body>
+</html>
