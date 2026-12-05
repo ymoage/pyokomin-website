@@ -75,7 +75,7 @@
   <div class="container">
     <main>
 <p class="version">仕様の版 1.1・<a href="events-v1.schema.json">JSON Schema</a></p>
-<nav class="toc" aria-label="目次"><p class="toc-title">目次</p><ul><li><a href="#s1">1. あらまし</a></li><li><a href="#s2">2. つなぐ前の準備</a></li><li><a href="#s3">3. つなぐ（名乗り）</a></li><li><a href="#s4">4. やり取りの形</a><ul><li><a href="#s4-1">4-1. Pyokomin から届く物は3種類</a></li><li><a href="#s4-2">4-2. イベントの外枠</a></li><li><a href="#s4-3">4-3. 頼みと返事</a></li></ul></li><li><a href="#s5">5. イベントの種類</a><ul><li><a href="#s5-1">5-1. 誰にでも届くイベント（購読しなくても届く）</a></li><li><a href="#s5-2">5-2. 購読したときだけ届くイベント（§6）</a></li><li><a href="#s5-3">5-3. <code>chat.message</code>（発言1件につき1通）</a></li><li><a href="#s5-4">5-4. <code>chat.effect</code></a></li><li><a href="#s5-5">5-5. <code>share.arrived</code></a></li></ul></li><li><a href="#s6">6. 購読（<code>subscribe</code>）</a><ul><li><a href="#s6-1">6-1. 軽い形</a></li></ul></li><li><a href="#s7">7. プロパティ</a><ul><li><a href="#s7-1">7-1. 配信によらない物</a></li><li><a href="#s7-2">7-2. 配信ごとの物（<code>streamState</code>）</a></li></ul></li><li><a href="#s8">8. つなぎ直しと取りこぼし</a></li><li><a href="#s9">9. 履歴（<code>history</code>）</a></li><li><a href="#s10">10. 切れるとき</a></li><li><a href="#s11">11. 上限</a></li><li><a href="#s12">12. 互換の決まり</a></li><li><a href="#s13">13. 受け取る側の注意</a></li><li><a href="#changelog">変更履歴</a></li></ul></nav>
+<nav class="toc" aria-label="目次"><p class="toc-title">目次</p><ul><li><a href="#s1">1. あらまし</a></li><li><a href="#s2">2. つなぐ前の準備</a></li><li><a href="#s3">3. つなぐ（名乗り）</a></li><li><a href="#s4">4. やり取りの形</a><ul><li><a href="#s4-1">4-1. Pyokomin から届く物は3種類</a></li><li><a href="#s4-2">4-2. イベントの外枠</a></li><li><a href="#s4-3">4-3. 頼みと返事</a></li></ul></li><li><a href="#s5">5. イベントの種類</a><ul><li><a href="#s5-1">5-1. 誰にでも届くイベント（購読しなくても届く）</a></li><li><a href="#s5-2">5-2. 購読したときだけ届くイベント（§6）</a></li><li><a href="#s5-3">5-3. <code>chat.message</code>（発言1件につき1通）</a></li><li><a href="#s5-4">5-4. <code>chat.effect</code></a></li><li><a href="#s5-5">5-5. <code>share.arrived</code></a></li></ul></li><li><a href="#s6">6. 購読（<code>subscribe</code>）</a><ul><li><a href="#s6-1">6-1. 軽い形</a></li></ul></li><li><a href="#s7">7. プロパティ</a><ul><li><a href="#s7-1">7-1. 配信によらない物</a></li><li><a href="#s7-2">7-2. 配信ごとの物（<code>streamState</code>）</a></li></ul></li><li><a href="#s8">8. つなぎ直しと取りこぼし</a></li><li><a href="#s9">9. 履歴（<code>history</code>）</a></li><li><a href="#s10">10. 切れるとき</a></li><li><a href="#s11">11. 上限</a></li><li><a href="#s12">12. 互換の決まり</a></li><li><a href="#s13">13. 受け取る側の注意</a></li><li><a href="#s14">14. テストモード（1.1 から）</a></li><li><a href="#changelog">変更履歴</a></li></ul></nav>
 <blockquote>
 <p>仕様の版: <strong>1.1</strong>（<code>specVersion</code>）
 この文書は、Pyokomin からチャットの出来事と配信の様子を受け取るアプリ（ここでは「外部アプリ」と呼びます）を作る人のための説明書です。</p>
@@ -220,6 +220,7 @@
 <li><code>data</code>: 中身。種類ごとに <a href="#s5">§5</a> のとおりです。</li>
 <li><code>dropped</code>（あるときだけ）: この1通の前に、遅れのため捨てたイベントの数（<a href="#s8">§8</a>）。返事（<code>replyTo</code> のある物）に付くこともあります。</li>
 <li><code>resent</code>（あるときだけ）: 「続きから」で送り直した物は <code>true</code>（<a href="#s8">§8</a>）。</li>
+<li><code>test</code>（あるときだけ・1.1 から）: Pyokomin の<strong>テストモード</strong>（<a href="#s14">§14</a>）が流した試しのイベントに付きます。<code>{&quot;scenario&quot;: &quot;basic&quot;, &quot;step&quot;: 5, &quot;label&quot;: &quot;消された発言&quot;}</code> の形で、<code>scenario</code> は筋書きの名前（1つずつ送った物は <code>manual</code>）、<code>step</code> は筋書きの何段目か（<code>manual</code> のときは <code>null</code>）、<code>label</code> は何を送ったかの短い説明（Pyokomin のテストモードの窓に出る説明と同じ文）です。本物のイベントには付きません。</li>
 </ul>
 <h3 id="s4-3">4-3. 頼みと返事</h3>
 <ul>
@@ -660,6 +661,7 @@
 <li><code>premiere</code>: プレミア公開か。分からなければ <code>null</code>。</li>
 <li><code>own</code>: Pyokomin でログインしている自分のチャンネルの配信か。</li>
 <li><code>restriction</code>: 書き込みに制限があれば <code>restricted</code>。</li>
+<li><code>test</code>（あるときだけ・1.1 から）: テストモードの配信なら <code>true</code>（<a href="#s14">§14</a>）。</li>
 </ul>
 <p><strong><code>counters</code></strong>（Pyokomin が数えた数・配信の始まりからの合計）:</p>
 <pre><code class="language-json">{
@@ -854,11 +856,23 @@
 <li>画像の URL（絵文字・アイコン・バッジ・ステッカー）は https の物だけが入ります。読む前に、YouTube の画像の置き場所かどうかを確かめてください。Pyokomin 自身が読むのは次の置き場所だけです（ホスト名の完全一致。<code>*.</code> は、その下の名前すべて）: <code>yt3.ggpht.com</code>・<code>yt4.ggpht.com</code>・<code>*.googleusercontent.com</code>・<code>i.ytimg.com</code>・<code>www.gstatic.com</code>・<code>fonts.gstatic.com</code>（ふつうの絵文字の絵）。YouTube の都合で増えることがあるので、読めなかった画像は文字（絵文字なら <code>name</code>）で出す形にしておくと安全です。</li>
 <li>受け取った内容を PC の外へ送るかは、外部アプリの判断です。送るなら、利用者にそのことを伝えてください。</li>
 <li>鍵を記録や画面に出さないでください（<a href="#s2">§2</a>）。</li>
+<li>テストモードの配信（<a href="#s14">§14</a>）の出来事は、本番の数え（合計・勢いなど）に入れないでください。外枠に <code>test</code> がある物・<code>info.test</code> が <code>true</code> の配信で見分けられます。</li>
+</ul>
+<h2 id="s14">14. テストモード（1.1 から）</h2>
+<p>本物の配信が無くても外部アプリを試せるように、Pyokomin は<strong>試しのイベントとプロパティ</strong>を流せます。</p>
+<ul>
+<li>Pyokomin の <strong>設定 → 連携</strong> の［テストのイベントを流す］で始めます。連携の鍵が1つ以上あるときだけ使えます。</li>
+<li>本物の配信とは別の<strong>テストの配信</strong>が1本、<code>streams</code> に増えます。<code>videoId</code> は <code>test-</code> で始まる作り物で、YouTube の動画ではありません。<code>info.test</code> は <code>true</code> です。</li>
+<li>決まった筋書きで、ひと通りのイベントとプロパティが流れます（配信の始まり・発言・スパチャ・ステッカー・メンバー・消された発言・ギフトの行・共有の知らせ・固定メッセージ・アンケート・数の変化・配信の終わり）。筋書きを1段ずつ進めることも、1つずつ送ることもできます。</li>
+<li>名乗り・購読・軽い形・呼び名・上限・続きから・履歴は、本物の配信と同じ決まりで届きます。テストの配信の履歴を頼むと、テストモードの間に流した発言が返ります。</li>
+<li>本物の配信を開いていないときは、テストの配信が焦点（<code>focus</code>）になります。本物の配信を開いているときは、焦点は本物の配信のままです（テストモードの窓で、テストの配信を焦点にすることもできます）。</li>
+<li>止めるとテストの配信は閉じます（<code>streams</code> から外れます）。止め忘れても 10 分で止まります。</li>
+<li>Pyokomin のテストモードの窓には、送ったイベントの一覧（時刻・種類・<code>eventId</code>・説明・中身）と、つないでいる外部アプリごとの届き方（届けた・購読の絞りで届けていない・軽い形で届けた・遅れで捨てた）が出ます。外枠の <code>test.label</code> と見比べてください。</li>
 </ul>
 <h2 id="changelog">変更履歴</h2>
 <ul>
 <li>
-<p>1.1（2026-12-05）: 呼び名を足した（<code>marks.nickname</code>・鍵の「呼び名を含める」・<code>auth.ok</code> の <code>nickname</code>）。足しただけで、1.0 の欄の意味は変わりません</p>
+<p>1.1（2026-12-05）: 呼び名を足した（<code>marks.nickname</code>・鍵の「呼び名を含める」・<code>auth.ok</code> の <code>nickname</code>）。テストモードを足した（<a href="#s14">§14</a>・外枠の <code>test</code>・<code>info.test</code>）。足しただけで、1.0 の欄の意味は変わりません</p>
 </li>
 <li>
 <p>1.0（2026-12-03）: 最初の版。同じ日に、JSON Schema と実物の突き合わせ（<code>events-v1.schema.json</code>）で分かった所を書き足した（<code>firstComment</code> の <code>null</code>・時刻の桁・返事の順・購読は線ごと・続きからの順・断られた頼みは数えない・<code>byCurrency</code> の <code>unknown</code>・null になりうる欄・<code>properties.get</code> の返事の形・知らない ID・長さの上限・続きからの <code>lanes.changed</code>・画像の置き場所の一覧）</p>

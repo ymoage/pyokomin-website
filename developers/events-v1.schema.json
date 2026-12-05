@@ -118,7 +118,17 @@
         "occurredAt": { "$ref": "#/$defs/Time" },
         "stream": { "$ref": "#/$defs/StreamRef" },
         "dropped": { "type": "integer", "minimum": 1 },
-        "resent": { "const": true }
+        "resent": { "const": true },
+        "test": {
+          "description": "テストモードが流した試しのイベントだけ（§14・1.1 から）。本物のイベントには付かない",
+          "type": "object",
+          "required": ["scenario", "step", "label"],
+          "properties": {
+            "scenario": { "type": "string", "minLength": 1 },
+            "step": { "$ref": "#/$defs/IntOrNull" },
+            "label": { "type": "string" }
+          }
+        }
       }
     },
     "StreamEnvelope": {
@@ -454,7 +464,8 @@
         "premiere": { "type": ["boolean", "null"] },
         "startedAt": { "$ref": "#/$defs/TimeOrNull" },
         "own": { "type": "boolean" },
-        "restriction": { "enum": ["restricted", null] }
+        "restriction": { "enum": ["restricted", null] },
+        "test": { "type": "boolean", "description": "テストモードの配信なら true（§14・1.1 から）" }
       }
     },
     "RoleCounts": {
