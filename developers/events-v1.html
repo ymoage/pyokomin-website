@@ -97,7 +97,14 @@
 <ol>
 <li>Pyokomin の <strong>設定 → 連携</strong> で、外部アプリごとに<strong>連携の鍵</strong>を作ります。
 <ul>
-<li>鍵は <code>pyk1.&lt;鍵のID&gt;.&lt;秘密&gt;</code> の形の文字列です。作ったときに<strong>1回だけ</strong>表示されます。</li>
+<li>鍵は <code>pyk1.&lt;鍵のID&gt;.&lt;秘密&gt;</code> の形の文字列です。作ったときに<strong>1回だけ</strong>表示されます。
+<ul>
+<li><code>.</code> で3つに分かれ、1つ目はいつも <code>pyk1</code> です（ほかの頭の鍵は、この版の形ではありません）。</li>
+<li>鍵の ID は 16 進の小文字 16 文字（<code>0-9a-f</code>）です。</li>
+<li>秘密は base64url（<code>-</code> と <code>_</code> を使う）で、<code>=</code> は付けません（43 文字）。</li>
+<li>貼り付けで前後に空白や改行が付くことがあるので、外部アプリは前後の空白を外してから分けてください。<code>=</code> が付いていたら外して読んでかまいません。</li>
+</ul>
+</li>
 <li>鍵を作るときに<strong>見せる範囲</strong>を選びます。
 <ul>
 <li><strong>数と状態だけ</strong>（<code>counts</code>）: 発言の本文・名前・アイコンなどを渡しません（<a href="#s6-1">§6-1</a> の軽い形）。メーターのような道具はこれで足ります。</li>
@@ -161,6 +168,33 @@
 </li>
 </ol>
 <p>名乗りの前は、Pyokomin は <code>auth.challenge</code> のほかは何も送らず、<code>auth</code> のほかは何も受けません。</p>
+<p>決まった値の例（作った印が合っているかの確かめに使えます。本物の鍵ではありません）:</p>
+<table>
+<thead>
+<tr>
+<th>物</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鍵</td>
+<td><code>pyk1.0123456789abcdef.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8</code></td>
+</tr>
+<tr>
+<td>秘密（16 進）</td>
+<td><code>000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f</code></td>
+</tr>
+<tr>
+<td><code>challenge</code></td>
+<td><code>q2XcTestChallenge_-0123456789</code></td>
+</tr>
+<tr>
+<td>印</td>
+<td><code>mpubzJ7-ABnshf1zzSdYoh8RLs5GjO_u0ukxD8eslX4</code></td>
+</tr>
+</tbody>
+</table>
 <p>ブラウザで印を作る例（<code>crypto.subtle</code> が使えるとき）:</p>
 <pre><code class="language-js">async function sign(token, challenge) {
   const [, keyId, secretB64] = token.trim().split('.');
@@ -220,7 +254,7 @@
 <li><code>data</code>: 中身。種類ごとに <a href="#s5">§5</a> のとおりです。</li>
 <li><code>dropped</code>（あるときだけ）: この1通の前に、遅れのため捨てたイベントの数（<a href="#s8">§8</a>）。返事（<code>replyTo</code> のある物）に付くこともあります。</li>
 <li><code>resent</code>（あるときだけ）: 「続きから」で送り直した物は <code>true</code>（<a href="#s8">§8</a>）。</li>
-<li><code>test</code>（あるときだけ・1.1 から）: Pyokomin の<strong>テストモード</strong>（<a href="#s14">§14</a>）が流した試しのイベントに付きます。<code>{&quot;scenario&quot;: &quot;basic&quot;, &quot;step&quot;: 5, &quot;label&quot;: &quot;消された発言&quot;}</code> の形で、<code>scenario</code> は筋書きの名前（1つずつ送った物は <code>manual</code>）、<code>step</code> は筋書きの何段目か（<code>manual</code> のときは <code>null</code>）、<code>label</code> は何を送ったかの短い説明（Pyokomin のテストモードの窓に出る説明と同じ文）です。本物のイベントには付きません。</li>
+<li><code>test</code>（あるときだけ・1.1 から）: Pyokomin の<strong>テストモード</strong>（<a href="#s14">§14</a>）が流した試しのイベントに付きます。<code>{&quot;scenario&quot;: &quot;basic&quot;, &quot;step&quot;: 5, &quot;label&quot;: &quot;消された発言&quot;}</code> の形で、<code>scenario</code> は筋書きの名前（1つずつ送った物は <code>manual</code>）、<code>step</code> は筋書きの何段目か（<code>manual</code> のときは <code>null</code>）、<code>label</code> は何を送ったかの短い説明（Pyokomin のテストモードの窓に出る説明と同じ文）です。本物のイベントには付きません。付くのは <code>stream</code> がテストの配信のイベントだけで、配信によらないイベント（<code>streams.changed</code> など）には付きません。<code>streams.changed</code> で増えた・減った配信がテストの配信かは、その配信の <code>info.test</code>（<a href="#s7-2">§7-2</a>）で見分けてください（<code>videoId</code> が <code>test-</code> で始まることでも分かります）。</li>
 </ul>
 <h3 id="s4-3">4-3. 頼みと返事</h3>
 <ul>
@@ -612,7 +646,7 @@
   &quot;streams&quot;: [{&quot;videoId&quot;: &quot;...&quot;, &quot;title&quot;: &quot;...&quot;, &quot;channel&quot;: {&quot;id&quot;: &quot;UC...&quot;, &quot;name&quot;: &quot;...&quot;}}],
   &quot;focus&quot;: &quot;&lt;videoId&gt; または null&quot;,
   &quot;version&quot;: {&quot;app&quot;: &quot;1.1.260&quot;, &quot;specVersion&quot;: &quot;1.1&quot;},
-  &quot;lanes&quot;: {&quot;&lt;videoId&gt;&quot;: [{&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;メイン&quot;, &quot;main&quot;: true}, ...]},
+  &quot;lanes&quot;: {&quot;&lt;videoId&gt;&quot;: [{&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;すべて&quot;, &quot;main&quot;: true}, ...]},
   &quot;streamState&quot;: {
     &quot;&lt;videoId&gt;&quot;: {&quot;info&quot;: { }, &quot;counters&quot;: { }, &quot;youtube&quot;: { }, &quot;pinned&quot;: null, &quot;poll&quot;: null}
   }
@@ -645,7 +679,7 @@
 </tr>
 <tr>
 <td><code>lanes</code></td>
-<td>配信ごとのレーンの一覧（<code>id</code>・<code>name</code>・メインか）</td>
+<td>配信ごとのレーンの一覧（<code>id</code>・<code>name</code>・<code>main</code>〔Pyokomin の画面の「すべて」のタブのレーンか。全部の発言が入る〕）</td>
 <td><code>lanes.changed</code></td>
 </tr>
 </tbody>
@@ -705,6 +739,8 @@
 <li>Pyokomin が直近 1000 通の中にその <code>eventId</code> を持っていれば、返事が <code>{&quot;type&quot;: &quot;subscribed&quot;, &quot;resume&quot;: &quot;ok&quot;}</code> になり、その次からの分が <code>&quot;resent&quot;: true</code> を付けて送り直されます（今の購読と鍵の範囲で絞ります）。届く順は、この返事が先で、そのあとに送り直しの分です。</li>
 <li>送り直す発言に、この線へまだ知らせていないレーンの ID があれば、その前に<strong>今の</strong>レーンの一覧が <code>lanes.changed</code> で届きます。これは今の値なので <code>resent</code> は付きません。</li>
 <li>持っていなければ <code>&quot;resume&quot;: &quot;gap&quot;</code> です。抜けた分は履歴（<a href="#s9">§9</a>）や <code>properties.get</code> で埋めてください。</li>
+<li>つなぎ直したときも、名乗りの直後に <code>properties</code> がまた届きます（<a href="#s5-1">§5-1</a>）。プロパティはそれで今の値にそろうので、<code>gap</code> のときに埋めるのは、主にイベント（発言など）の抜けです。要るなら履歴（<a href="#s9">§9</a>）で取ってください。</li>
+<li><code>resumeFrom</code> には、届いたイベントのどれの <code>eventId</code> を入れてもかまいません。つないだときの <code>properties</code> や、発言の前に届く <code>lanes.changed</code> のように、その線にだけ届いたイベントでも、Pyokomin はそのイベントを送った時点からの続きを送ります（そのあとの分が窓から押し出されていれば <code>gap</code>）。外部アプリは、種類を見分けずに最後に受け取った <code>eventId</code> を覚えればよいです。</li>
 </ul>
 </li>
 <li>購読は線ごとです。つなぎ直したら、名乗りのあとに購読をもう一度送ってください（送らなければ、購読したときだけ届くイベントは届きません）。</li>
@@ -833,15 +869,30 @@
 <td><code>history</code></td>
 <td>10 秒に 5 回（線ごと）</td>
 </tr>
+<tr>
+<td>送り待ちの列</td>
+<td>500 通（超えたら古いイベントから捨てる）</td>
+</tr>
+<tr>
+<td>続きからの窓</td>
+<td>直近 1000 通</td>
+</tr>
+<tr>
+<td>頼みの <code>id</code>・<code>history</code> の <code>stream</code></td>
+<td>64 文字（超えたら <code>4400</code>）</td>
+</tr>
+<tr>
+<td><code>history</code> の <code>before</code></td>
+<td>512 文字（超えたら <code>4400</code>）</td>
+</tr>
+<tr>
+<td>名乗りの <code>signature</code></td>
+<td>128 文字（超えたら <code>4400</code>）</td>
+</tr>
 </tbody>
 </table>
 <ul>
-<li>回数には、受けた頼みだけを数えます。<code>rateLimited</code> で断られた頼みは数えません。
-| 送り待ちの列 | 500 通（超えたら古いイベントから捨てる） |
-| 続きからの窓 | 直近 1000 通 |
-| 頼みの <code>id</code>・<code>history</code> の <code>stream</code> | 64 文字（超えたら <code>4400</code>） |
-| <code>history</code> の <code>before</code> | 512 文字（超えたら <code>4400</code>） |
-| 名乗りの <code>signature</code> | 128 文字（超えたら <code>4400</code>） |</li>
+<li>回数には、受けた頼みだけを数えます。<code>rateLimited</code> で断られた頼みは数えません。</li>
 </ul>
 <h2 id="s12">12. 互換の決まり</h2>
 <ul>
@@ -871,6 +922,18 @@
 </ul>
 <h2 id="changelog">変更履歴</h2>
 <ul>
+<li>
+<p>2026-12-10（1.1 の中・書き足しだけ）: <a href="#s7-1">§7-1</a> の見本で「すべて」のレーンの <code>name</code> を実物と同じ「すべて」に直し（前は「メイン」と書いていた）、<code>main</code> が画面の「すべて」のタブのレーンだと書いた</p>
+</li>
+<li>
+<p>2026-12-06（1.1 の中・書き足しだけ）: C# の見本を作って分かった所を書き足した（<a href="#s2">§2</a> の鍵の形〔頭・鍵の ID の形・秘密の長さ・空白と <code>=</code>〕・<a href="#s3">§3</a> の決まった値の例・<a href="#s11">§11</a> の表が途中で切れていたのを直した・<a href="#s4-2">§4-2</a> の <code>test</code> が付くイベントの範囲）。Pyokomin の動きは変わらない</p>
+</li>
+<li>
+<p>2026-12-06（1.1 の中）: <a href="#s8">§8</a> に、つなぎ直したときも名乗りの直後に <code>properties</code> が届くので、<code>gap</code> で埋めるのは主にイベントの抜けだと書いた（C# の見本で、gap のたびに properties.get を頼み直す形を作りかけたため）</p>
+</li>
+<li>
+<p>2026-12-06（1.1 の中）: <a href="#s8">§8</a> <code>resumeFrom</code> に、その線にだけ届いたイベント（つないだときの <code>properties</code>・発言の前の <code>lanes.changed</code>）の <code>eventId</code> も使えると書いた。前の Pyokomin はこれを窓に持たず、いつも <code>gap</code> を返していた（同じ種類の <code>lanes.changed</code> が共有の物と線だけの物の両方あり、外部アプリからは見分けられないため、Pyokomin の側で受ける）</p>
+</li>
 <li>
 <p>1.1（2026-12-05）: 呼び名を足した（<code>marks.nickname</code>・鍵の「呼び名を含める」・<code>auth.ok</code> の <code>nickname</code>）。テストモードを足した（<a href="#s14">§14</a>・外枠の <code>test</code>・<code>info.test</code>）。足しただけで、1.0 の欄の意味は変わりません</p>
 </li>

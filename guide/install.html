@@ -657,12 +657,12 @@
 <table>
 <thead><tr><th>何が</th><th>場所</th></tr></thead>
 <tbody>
-<tr><td>チャットの記録・絵文字の画像</td><td><code>%LOCALAPPDATA%\Pyokomin</code></td></tr>
-<tr><td>設定・ログインの情報（Google のサインインは暗号化して保存）・不具合の報告の控え</td><td><code>%APPDATA%\com.ymoage\pyokomin</code></td></tr>
+<tr><td>チャットの記録・絵文字の画像・不具合の報告の控え（<code>bug_reports</code>）・入れたテーマ（<code>themes</code>）・外部アプリとの連携の鍵（<code>integration_keys.bin</code>。Windows のしくみで包んで保存）</td><td><code>%LOCALAPPDATA%\Pyokomin</code></td></tr>
+<tr><td>設定・ログインの情報（Google のサインインは暗号化して保存）</td><td><code>%APPDATA%\com.ymoage\pyokomin</code></td></tr>
 <tr><td>アプリの中の YouTube の画面のデータ（YouTube のログインの状態など）</td><td><code>%LOCALAPPDATA%\flutter_webview_windows\pyokomin</code></td></tr>
 </tbody>
 </table>
-<p>このほか、Windows のサウンドの設定（コントロールパネルの「サウンド」）に、Pyokomin の操作の音の項目を登録しています。インストーラーで入れた場合は、アンインストールで外れます。</p>
+<p>このほか、Windows のサウンドの設定（コントロールパネルの「サウンド」）に、Pyokomin の操作の音の項目を登録しています。音の入ったテーマを全体のテーマに選ぶと、そのテーマの音もここに入れます（ご自身で選んだ音は書き換えません）。インストーラーで入れた場合は、アンインストールで外れます。</p>
 <p><code>%LOCALAPPDATA%</code> などは、エクスプローラーのアドレス欄にそのまま入れると開けます。</p>
 <h3>記録と設定も消すとき</h3>
 <ol>

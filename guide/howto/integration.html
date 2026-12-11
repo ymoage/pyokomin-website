@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>外部アプリとの連携 - Pyokomin</title>
+  <link rel="icon" href="../../favicon.ico" sizes="16x16 32x32">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.8;
+      color: #333;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2rem;
+    }
+    main {
+      background: white;
+      padding: 40px;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #667eea;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+    h2:first-child {
+      margin-top: 0;
+    }
+    p {
+      margin-bottom: 15px;
+    }
+    ul {
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .updated {
+      text-align: right;
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #666;
+    }
+    footer a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+
+    h3 {
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 24px;
+      margin-bottom: 15px;
+    }
+    li > ul, li > ol {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f9fa;
+    }
+    code {
+      background: #f3f3f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+    pre {
+      background: #f3f3f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    a {
+      color: #667eea;
+    }
+  
+    /* しくみと使いかたの図（SVG）。色はページの紫にそろえる */
+    figure.diagram {
+      margin: 20px 0;
+      text-align: center;
+      --card: #ffffff;
+      --line: #c9cdf2;
+      --fg: #333333;
+      --muted: #666666;
+      --accent: #667eea;
+      --ok: #2e8b57;
+      --ng: #c0392b;
+    }
+    figure.diagram svg.dia { width: 100%; height: auto; max-width: 680px; display: block; margin: 0 auto; }
+    figure.diagram figcaption { margin-top: 8px; color: #666; font-size: 0.9rem; }
+    .dia .zone { fill: #f5f6ff; stroke: var(--line); stroke-width: 1.5; }
+    .dia .box { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+    .dia .box2 { fill: #eef0ff; stroke: var(--accent); stroke-width: 1.5; }
+    .dia .still { fill: #e4e4ea; stroke: #9a9aa8; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .dia .video { fill: #e6dcf2; stroke: #764ba2; stroke-width: 1.5; }
+    .dia .menu { fill: #ffffff; stroke: var(--accent); stroke-width: 2; }
+    .dia .chip { fill: #ffffff; stroke: var(--line); stroke-width: 1.2; }
+    .dia .lane { fill: #f5f6ff; stroke: var(--accent); stroke-width: 1.2; }
+    .dia .funnel { fill: #eef0ff; stroke: var(--accent); stroke-width: 1.5; }
+    .dia .tx { fill: var(--fg); font-size: 15px; }
+    .dia .tx.s { font-size: 13px; fill: var(--muted); }
+    .dia .tx.xs { font-size: 11px; fill: var(--fg); }
+    .dia .tx.b { font-weight: bold; fill: var(--fg); }
+    .dia .ar { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .dia .ar.thin { stroke-width: 1; stroke-opacity: 0.6; }
+    .dia .ar.dash { stroke-dasharray: 5 4; stroke: var(--ng); }
+    .dia .ahead { fill: var(--accent); }
+    .dia .okc { fill: var(--ok); }
+    .dia .ngc { fill: var(--ng); }
+    .dia .okt, .dia .ngt { fill: #ffffff; font-size: 15px; font-weight: bold; }
+    .dia .numc { fill: var(--accent); }
+    .dia .numt { fill: #ffffff; font-size: 15px; font-weight: bold; }
+    .howto-list li { margin-bottom: 10px; }
+    .howto-nav { margin-top: 30px; padding-top: 15px; border-top: 2px solid #eee; }
+    .howto-nav p { margin-bottom: 6px; }
+    main { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      main { padding: 24px 16px; }
+      header h1 { font-size: 1.5rem; }
+      table { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>外部アプリとの連携</h1>
+  </header>
+
+  <div class="container">
+    <main>
+<p>Pyokomin は、開いている配信のチャットの出来事（コメントが届いた・スーパーチャット・メンバー加入など）を、同じパソコンの中のほかのアプリへ渡せます。受け取るアプリを、ここでは「外部アプリ」と呼びます。外部アプリは、受け取った出来事をきっかけに、読み上げ・効果音・演出などを動かせます。</p>
+<h2>つなぎかた</h2>
+<ol><li>
+設定の「連携」を開きます
+</li><li>
+「新しい鍵」で、どのアプリの鍵かが分かる名前を入れ、渡すものを選んで、［鍵を作る］を押します
+</li><li>
+出てきた鍵を写して、外部アプリに貼ります。<strong>鍵はこのときに1回だけ表示します。</strong> 閉じると二度と見られないので、見逃したときは新しい鍵を作ってください
+</li><li>
+同じ欄の「つなぐ先」（<code>ws://127.0.0.1:番号/api/v1/events</code> の形）も、外部アプリに入れます
+</li></ol>
+<ul><li>
+鍵は、外部アプリごとに1つずつ作ります。要らなくなった鍵は、その鍵の［取り消す］で取り消せます。取り消すと、その鍵でつないでいるアプリはすぐ切れ、もうつなげません
+</li><li>
+鍵は、パスワードと同じように扱ってください。人に見せたり、画面の写しに写したりしないでください
+</li></ul>
+<h2>渡す範囲</h2>
+<ul><li>
+鍵を作るときに、渡すものを2つから選びます（はじめは「数と状態だけ」です）
+<ol><li>
+「数と状態だけ」: コメントの本文・名前・アイコンなどは渡しません。コメントの勢いを見せるメーターのような道具は、これで足ります
+</li><li>
+「コメントの本文まで」: コメントの本文や名前も渡します。読み上げなどに使います
+</li></ol>
+</li><li>
+「コメントの本文まで」の鍵では、「呼び名を含める」も選べます。選ぶと、あなたが Pyokomin で人に付けた呼び名も、その外部アプリに渡します。はじめは含めません（呼び名については「<a href="nickname.html">呼び名</a>」）
+</li></ul>
+<h2>渡す先は、このパソコンの中だけ</h2>
+<ul><li>
+渡す先は、同じパソコンの中の外部アプリだけです。ほかのパソコンやスマホからはつなげません
+</li><li>
+渡すものは、開発者のサーバーを通りません
+</li><li>
+外部アプリは、受け取って読むだけです。外部アプリから Pyokomin を操作することはできません
+</li></ul>
+<h2>サーバーが自動で始まる</h2>
+<ul><li>
+外部アプリとは、Pyokomin の中の小さなサーバーを通してつなぎます（くわしくは「<a href="server.html">サーバー（ブラウザ表示）とは</a>」）
+</li><li>
+連携の鍵が1つでもあれば、Pyokomin を起動したときと、鍵を作ったときに、サーバーは自動で始まります。「起動時に始める」に印が無くても始まります
+</li><li>
+番号（ポート）がほかのアプリに使われていて別の番号で始まったときは、「連携」の欄に知らせが出ます。そのときは、外部アプリに入れたつなぐ先の番号も変えてください
+</li></ul>
+<h2>うまくつながるか試す</h2>
+<ul><li>
+［テストを送る］: いまつないでいる外部アプリに、試しの知らせを送ります
+</li><li>
+［テストのイベントを流す］: 本物の配信が無くても、つないでいる外部アプリへ「テストの配信」の出来事を流します。記録には書かず、レーンにも出さず、YouTube にも何も送りません。止め忘れても 10 分で止まります（鍵を作ると使えます）
+</li></ul>
+<h2>鍵の置き場所</h2>
+<ul><li>
+鍵は、このパソコンの <code>%LOCALAPPDATA%\Pyokomin\integration_keys.bin</code> に、Windows のしくみで包んで保存します
+</li><li>
+別のパソコンへ写したときや、Windows を入れ直したときは、この鍵を開けません。新しい鍵を作って、外部アプリに貼り直してください
+</li></ul>
+<h2>外部アプリを作るかたへ</h2>
+<ul><li>
+受け取り方の決まり（仕様）は公開しています。「<a href="../../developers/index.html">外部アプリを作る人へ</a>」をご覧ください
+</li></ul>
+<div class="howto-nav"><p>次の話題: <a href="lanes.html">レーンとフィルター</a></p><p><a href="index.html">しくみと使いかたの一覧へ戻る</a></p></div>
+    </main>
+
+    <footer>
+      <a href="../../index.html">ホームページに戻る</a>
+      <span class="footer-sep">・</span>
+      <a href="mailto:yamazaki@ymoage.com">お問い合わせ</a>
+    </footer>
+  </div>
+</body>
+</html>
